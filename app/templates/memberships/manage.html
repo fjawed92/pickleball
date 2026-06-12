@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My Membership{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h1 class="h3 mb-4">My Membership</h1>
+    {% if sub %}
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">{{ sub.plan.name }}</h2>
+            <span class="badge {{ 'bg-success' if sub.status == 'active' else 'bg-warning text-dark' }}">
+              {{ sub.status.replace('_', ' ') }}
+            </span>
+          </div>
+          {% if sub.status == 'past_due' %}
+            <div class="alert alert-warning small">
+              Your last payment didn't go through. Update your card via "Manage billing"
+              below — included hours are paused until the payment succeeds.
+            </div>
+          {% endif %}
+
+          {% set used = sub.hours_used_this_period|float %}
+          {% set total = sub.plan.included_hours_per_month %}
+          <p class="mb-1"><strong>Included hours this period:</strong>
+            {{ '%.1f'|format(used) }} used of {{ total }} ({{ '%.1f'|format(sub.hours_remaining) }} remaining)</p>
+          <div class="progress mb-3" style="height: 10px;">
+            <div class="progress-bar bg-success" style="width: {{ (100 * used / total)|round if total else 0 }}%"></div>
+          </div>
+
+          <p class="mb-1"><strong>Extra bookings discount:</strong> {{ sub.plan.booking_discount_percent }}%</p>
+          <p class="mb-3"><strong>Renews:</strong>
+            {% if sub.current_period_end %}{{ fmt_date_only(sub.current_period_end) }}{% else %}—{% endif %}
+          </p>
+
+          <form method="post" action="{{ url_for('memberships.billing_portal') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-secondary w-100">Manage billing (cards &amp; cancellation)</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="card">
+        <div class="card-body text-center py-5">
+          <p class="mb-3">You don't have a membership yet.</p>
+          <a class="btn btn-ct-green" href="{{ url_for('memberships.plans') }}">See membership plans</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

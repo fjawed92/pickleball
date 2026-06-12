@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Book a Court{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Book a Court</h1>
+<p class="text-muted mb-3">All times are facility time ({{ zone_label() }}). You can book up to {{ window }} days ahead.</p>
+
+{# Scrollable strip of bookable days #}
+<div class="day-strip mb-4">
+  {% for day in day_options %}
+    <a class="day-chip {{ 'active' if day == selected }}"
+       href="{{ url_for('bookings.calendar', date=day.isoformat()) }}">
+      <div class="small">{{ day.strftime('%a') }}</div>
+      <div class="fw-bold">{{ day.strftime('%b %-d') }}</div>
+    </a>
+  {% endfor %}
+</div>
+
+{% if not grid %}
+  <div class="alert alert-info">No courts are available right now. Please check back soon.</div>
+{% endif %}
+
+{% for court, slots in grid %}
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <strong>{{ court.name }}</strong>
+      <span class="text-muted small">{{ court.price_display }} / {{ court.slot_minutes }} min</span>
+    </div>
+    <div class="card-body">
+      <div class="slot-grid">
+        {% for slot in slots %}
+          {% if slot.status == 'available' %}
+            <a class="slot-btn slot-available"
+               href="{{ url_for('bookings.confirm', court_id=court.id, start=slot.start_utc.isoformat()) }}">
+              {{ slot.label }}
+            </a>
+          {% elif slot.status == 'booked' %}
+            <span class="slot-btn slot-booked">{{ slot.label }}</span>
+          {% else %}
+            <span class="slot-btn slot-past">{{ slot.label }}</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endfor %}
+
+{% if not current_user.is_authenticated %}
+  <div class="alert alert-light border">
+    Anyone can browse the calendar — <a href="{{ url_for('auth.login') }}">log in</a> or
+    <a href="{{ url_for('auth.register') }}">create an account</a> to book a slot.
+  </div>
+{% endif %}
+{% endblock %}

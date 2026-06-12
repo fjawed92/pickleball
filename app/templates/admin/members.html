@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Members</h1>
+<form class="d-flex mb-3" method="get">
+  <input class="form-control me-2" type="search" name="q" value="{{ search }}" placeholder="Search name or email…">
+  <button class="btn btn-outline-secondary">Search</button>
+</form>
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Membership</th><th>Joined</th></tr></thead>
+    <tbody>
+      {% for user in users %}
+        <tr>
+          <td><a href="{{ url_for('admin.member_detail', user_id=user.id) }}">{{ user.first_name }} {{ user.last_name }}</a>
+            {% if user.is_admin %}<span class="badge bg-dark">admin</span>{% endif %}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.phone or '—' }}</td>
+          <td>
+            {% set sub = user.active_subscription %}
+            {% if sub %}<span class="badge bg-success">{{ sub.plan.name }} ({{ sub.status }})</span>
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td class="small">{{ user.created_at.strftime('%b %-d, %Y') if user.created_at }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

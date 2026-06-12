@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_form_helpers.html" import render_field %}
+{% block title %}Manual Booking{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <h1 class="h3 mb-3">Manual booking</h1>
+    <p class="text-muted small">For walk-ins and phone bookings. The customer must already
+      have an account (their email is how we find them).</p>
+    <form method="post" id="manual-booking-form">
+      {{ form.hidden_tag() }}
+      {{ render_field(form.user_email) }}
+      {{ render_field(form.court_id) }}
+      {{ render_field(form.date) }}
+      {{ render_field(form.time_slot) }}
+      {{ render_field(form.paid_in_person) }}
+      {{ form.submit(class="btn btn-ct-green w-100") }}
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// When court or date changes, re-submit the form in "refresh" mode so the
+// server can reload the list of available time slots.
+(function () {
+  var form = document.getElementById('manual-booking-form');
+  function refresh() {
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'action';
+    input.value = 'refresh';
+    form.appendChild(input);
+    form.submit();
+  }
+  document.getElementById('court_id').addEventListener('change', refresh);
+  document.getElementById('date').addEventListener('change', refresh);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+# Secrets — never commit these
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local dev database
+*.db
+instance/
+
+# Test/tooling caches
+.pytest_cache/

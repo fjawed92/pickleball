@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Payment Received{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 text-center">
+    <div class="card">
+      <div class="card-body py-5">
+        <div id="waiting" {% if booking.status == 'confirmed' %}class="d-none"{% endif %}>
+          <div class="spinner-border text-success mb-3"></div>
+          <h2 class="h4">Payment received — confirming your booking…</h2>
+          <p class="text-muted">This usually takes a few seconds.</p>
+        </div>
+        <div id="confirmed" {% if booking.status != 'confirmed' %}class="d-none"{% endif %}>
+          <h2 class="h4 text-success">✅ Your court is booked!</h2>
+          <p class="mb-1"><strong>{{ booking.court.name }}</strong></p>
+          <p>{{ fmt_dt(booking.start_time) }}</p>
+          {% if facility %}<p class="text-muted small">{{ facility.name }}{% if facility.address %} · {{ facility.address }}, {{ facility.city }}{% endif %}{% if facility.phone %} · {{ facility.phone }}{% endif %}</p>{% endif %}
+          <a class="btn btn-ct-green" href="{{ url_for('bookings.my_bookings') }}">View my bookings</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Poll the booking status until the Stripe webhook flips it to 'confirmed'.
+(function () {
+  if (!document.getElementById('confirmed').classList.contains('d-none')) return;
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries += 1;
+    fetch("{{ url_for('bookings.status', booking_id=booking.id) }}")
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.status === 'confirmed') {
+          clearInterval(timer);
+          document.getElementById('waiting').classList.add('d-none');
+          document.getElementById('confirmed').classList.remove('d-none');
+        } else if (tries > 30) {  // ~1 minute; webhook may be delayed
+          clearInterval(timer);
+          document.getElementById('waiting').innerHTML =
+            '<p>Still confirming — refresh this page in a moment, or check <a href="{{ url_for('bookings.my_bookings') }}">My Bookings</a>.</p>';
+        }
+      });
+  }, 2000);
+})();
+</script>
+{% endblock %}

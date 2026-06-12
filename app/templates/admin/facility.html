@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_form_helpers.html" import render_field %}
+{% block title %}Facility Settings{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h1 class="h3 mb-3">Facility settings</h1>
+    <p class="text-muted small">These details appear on booking confirmations and receipts.
+      The timezone controls how every time in the app is displayed.</p>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      {{ render_field(form.name) }}
+      {{ render_field(form.address) }}
+      <div class="row">
+        <div class="col-5">{{ render_field(form.city) }}</div>
+        <div class="col-3">{{ render_field(form.state) }}</div>
+        <div class="col-4">{{ render_field(form.zip) }}</div>
+      </div>
+      {{ render_field(form.phone) }}
+      {{ render_field(form.email) }}
+      {{ render_field(form.timezone) }}
+      {{ form.submit(class="btn btn-ct-green") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

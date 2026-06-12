@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Memberships{% endblock %}
+{% block content %}
+<h1 class="h3 text-center mb-1">Memberships</h1>
+<p class="text-center text-muted mb-4">Play more, pay less — included court hours every month.</p>
+
+<div class="row justify-content-center g-4">
+  {% for plan in plans %}
+    <div class="col-md-4">
+      <div class="card h-100 {{ 'plan-card-highlight' if loop.last }}">
+        <div class="card-body text-center d-flex flex-column">
+          <h2 class="h4">{{ plan.name }}</h2>
+          <div class="display-6 fw-bold my-2">${{ '%.0f'|format(plan.price_cents / 100) }}<span class="fs-6 text-muted">/mo</span></div>
+          {% if plan.description %}<p class="text-muted small">{{ plan.description }}</p>{% endif %}
+          <ul class="list-unstyled text-start mx-auto mb-4">
+            <li>✅ <strong>{{ plan.included_hours_per_month }} included hours</strong> per month</li>
+            <li>✅ {{ plan.booking_discount_percent }}% off extra bookings</li>
+            <li>✅ Book up to {{ plan.advance_booking_days }} days ahead</li>
+          </ul>
+          <div class="mt-auto">
+            {% if current_sub and current_sub.plan_id == plan.id %}
+              <span class="badge bg-success fs-6">Your current plan</span>
+            {% elif current_user.is_authenticated %}
+              <form method="post" action="{{ url_for('memberships.subscribe', plan_id=plan.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-ct-green w-100">Join {{ plan.name }}</button>
+              </form>
+            {% else %}
+              <a class="btn btn-ct-green w-100" href="{{ url_for('auth.register') }}">Sign up to join</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<p class="text-center text-muted small mt-4">
+  Non-members can always book at the standard rate, up to 7 days in advance.
+</p>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <h1 class="h3 mb-0">Admin Dashboard</h1>
+  <div>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.facility_settings') }}">Facility settings</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.courts') }}">Courts</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.plans') }}">Plans</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.members') }}">Members</a>
+    <a class="btn btn-sm btn-ct-green" href="{{ url_for('admin.manual_booking') }}">+ Manual booking</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-center"><div class="card-body">
+      <div class="text-muted small">Bookings revenue (this month)</div>
+      <div class="h3 mb-0">${{ '%.2f'|format(booking_revenue_cents / 100) }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center"><div class="card-body">
+      <div class="text-muted small">Subscription revenue (this month)</div>
+      <div class="h3 mb-0">${{ '%.2f'|format(subscription_revenue_cents / 100) }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center"><div class="card-body">
+      <div class="text-muted small">Active members</div>
+      <div class="h3 mb-0">{{ active_members }}</div>
+    </div></div>
+  </div>
+</div>
+
+<h2 class="h5">Today's bookings — {{ local_today.strftime('%A, %B %-d') }} ({{ zone_label() }})</h2>
+{% if not todays_bookings %}<p class="text-muted">No bookings today.</p>{% endif %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead><tr><th>Time</th><th>Court</th><th>Who</th><th>Status</th><th>Paid</th><th></th></tr></thead>
+    <tbody>
+      {% for b in todays_bookings %}
+        <tr>
+          <td>{{ fmt_time_only(b.start_time) }}</td>
+          <td>{{ b.court.name }}</td>
+          <td><a href="{{ url_for('admin.member_detail', user_id=b.user_id) }}">{{ b.user.first_name }} {{ b.user.last_name }}</a></td>
+          <td><span class="badge bg-{{ 'success' if b.status in ('confirmed', 'completed') else 'warning text-dark' }}">{{ b.status.replace('_', ' ') }}</span></td>
+          <td class="small">
+            {% if b.used_included_hours %}Included hours
+            {% elif b.paid_in_person %}In person
+            {% elif b.price_cents_charged %}${{ '%.2f'|format(b.price_cents_charged / 100) }} card
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if b.status in ('pending_payment', 'confirmed') %}
+              <form method="post" action="{{ url_for('admin.cancel_booking', booking_id=b.id) }}"
+                    onsubmit="return confirm('Cancel this booking? Card payments will be refunded.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger">Cancel</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

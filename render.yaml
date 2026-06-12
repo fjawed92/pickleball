@@ -1,0 +1,33 @@
+# Render blueprint: one web service + one PostgreSQL database.
+# In the Render dashboard: New > Blueprint > point it at this repo.
+services:
+  - type: web
+    name: courttime
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    # Migrations run automatically before each deploy goes live.
+    preDeployCommand: flask db upgrade
+    startCommand: gunicorn wsgi:app
+    envVars:
+      - key: FLASK_APP
+        value: wsgi.py
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true   # Render generates a strong random key
+      - key: DATABASE_URL
+        fromDatabase:
+          name: courttime-db
+          property: connectionString
+      # Set these three by hand in the Render dashboard (see DEPLOY.md):
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+
+databases:
+  - name: courttime-db
+    plan: basic-256mb

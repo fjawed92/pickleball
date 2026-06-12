@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">My Bookings</h1>
+
+<h2 class="h5">Upcoming</h2>
+{% if not upcoming %}
+  <p class="text-muted">No upcoming bookings. <a href="{{ url_for('bookings.calendar') }}">Book a court →</a></p>
+{% endif %}
+<div class="list-group mb-4">
+  {% for b in upcoming %}
+    <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <strong>{{ b.court.name }}</strong> — {{ fmt_dt(b.start_time) }}
+        {% if b.status == 'pending_payment' %}
+          <span class="badge bg-warning text-dark">Awaiting payment</span>
+        {% elif b.used_included_hours %}
+          <span class="badge bg-success">Included hours</span>
+        {% endif %}
+      </div>
+      <form method="post" action="{{ url_for('bookings.cancel', booking_id=b.id) }}"
+            onsubmit="return confirm('{{ 'Cancel this booking? You will get a full refund.' if b.id in free_cancel_ids else 'Cancel this booking? It is within 24 hours of start time, so NO refund will be given.' }}');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-danger">
+          Cancel{{ '' if b.id in free_cancel_ids else ' (no refund)' }}
+        </button>
+      </form>
+    </div>
+  {% endfor %}
+</div>
+
+<h2 class="h5">Past &amp; canceled</h2>
+{% if not past %}<p class="text-muted">Nothing here yet.</p>{% endif %}
+<div class="list-group">
+  {% for b in past %}
+    <div class="list-group-item d-flex justify-content-between">
+      <div>{{ b.court.name }} — {{ fmt_dt(b.start_time) }}</div>
+      <span class="badge {{ 'bg-secondary' if b.status == 'canceled' else 'bg-light text-dark' }}">{{ b.status.replace('_', ' ') }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

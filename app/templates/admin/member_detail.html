@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
+{% block content %}
+<a class="small" href="{{ url_for('admin.members') }}">← All members</a>
+<h1 class="h3 mb-1 mt-2">{{ user.first_name }} {{ user.last_name }}</h1>
+<p class="text-muted">{{ user.email }}{% if user.phone %} · {{ user.phone }}{% endif %}</p>
+
+{% set sub = user.active_subscription %}
+<div class="card mb-4">
+  <div class="card-body">
+    <strong>Membership:</strong>
+    {% if sub %}
+      {{ sub.plan.name }} — <span class="badge bg-{{ 'success' if sub.status == 'active' else 'warning text-dark' }}">{{ sub.status }}</span>
+      · {{ '%.1f'|format(sub.hours_used_this_period|float) }} of {{ sub.plan.included_hours_per_month }} hours used this period
+      {% if sub.current_period_end %} · renews {{ fmt_date_only(sub.current_period_end) }}{% endif %}
+    {% else %}
+      <span class="text-muted">None</span>
+    {% endif %}
+  </div>
+</div>
+
+<h2 class="h5">Recent bookings</h2>
+{% if not bookings %}<p class="text-muted">No bookings yet.</p>{% endif %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead><tr><th>When</th><th>Court</th><th>Status</th><th>Paid</th><th></th></tr></thead>
+    <tbody>
+      {% for b in bookings %}
+        <tr>
+          <td>{{ fmt_dt(b.start_time) }}</td>
+          <td>{{ b.court.name }}</td>
+          <td><span class="badge bg-{{ 'success' if b.status in ('confirmed', 'completed') else ('secondary' if b.status == 'canceled' else 'warning text-dark') }}">{{ b.status.replace('_', ' ') }}</span></td>
+          <td class="small">
+            {% if b.used_included_hours %}Included hours
+            {% elif b.paid_in_person %}In person
+            {% elif b.price_cents_charged %}${{ '%.2f'|format(b.price_cents_charged / 100) }}
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if b.status in ('pending_payment', 'confirmed') and b.is_upcoming %}
+              <form method="post" action="{{ url_for('admin.cancel_booking', booking_id=b.id) }}"
+                    onsubmit="return confirm('Cancel this booking? Card payments will be refunded.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger">Cancel</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

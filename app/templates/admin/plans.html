@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Manage Plans{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Membership plans</h1>
+  <a class="btn btn-ct-green" href="{{ url_for('admin.edit_plan') }}">+ Add plan</a>
+</div>
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead><tr><th>Name</th><th>Price</th><th>Hours/mo</th><th>Discount</th><th>Advance days</th><th>Stripe price ID</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for plan in plans %}
+        <tr>
+          <td>{{ plan.name }}</td>
+          <td>{{ plan.price_display }}</td>
+          <td>{{ plan.included_hours_per_month }}</td>
+          <td>{{ plan.booking_discount_percent }}%</td>
+          <td>{{ plan.advance_booking_days }}</td>
+          <td class="small">{{ plan.stripe_price_id or '⚠️ not set' }}</td>
+          <td><span class="badge bg-{{ 'success' if plan.is_active else 'secondary' }}">{{ 'Active' if plan.is_active else 'Inactive' }}</span></td>
+          <td><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.edit_plan', plan_id=plan.id) }}">Edit</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-muted small">⚠️ A plan can't be sold online until its Stripe price ID is set — see STRIPE_SETUP.md.</p>
+{% endblock %}

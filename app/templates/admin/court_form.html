@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_form_helpers.html" import render_field %}
+{% block title %}{{ 'Edit' if court else 'Add' }} Court{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <h1 class="h3 mb-3">{{ 'Edit ' + court.name if court else 'Add a court' }}</h1>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      {{ render_field(form.name) }}
+      <div class="row">
+        <div class="col-6">{{ render_field(form.open_time) }}</div>
+        <div class="col-6">{{ render_field(form.close_time) }}</div>
+      </div>
+      <p class="text-muted small">Opening hours are in facility time ({{ zone_label() }}).</p>
+      {{ render_field(form.slot_minutes) }}
+      {{ render_field(form.price_dollars) }}
+      {{ render_field(form.is_active) }}
+      {{ form.submit(class="btn btn-ct-green") }}
+      <a class="btn btn-link" href="{{ url_for('admin.courts') }}">Back</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

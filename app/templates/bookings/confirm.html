@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Confirm Booking{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><strong>Confirm your booking</strong></div>
+      <div class="card-body">
+        <dl class="row mb-3">
+          <dt class="col-5">Court</dt><dd class="col-7">{{ court.name }}</dd>
+          <dt class="col-5">When</dt>
+          <dd class="col-7">{{ fmt_dt(start_utc) }} – {{ fmt_time_only(end_utc) }}</dd>
+          <dt class="col-5">Price</dt>
+          <dd class="col-7">
+            {% if quote.uses_included_hours %}
+              <span class="badge bg-success">Covered by your membership hours</span>
+            {% else %}
+              ${{ '%.2f'|format(quote.price_cents / 100) }}
+              {% if quote.discount_percent %}
+                <span class="badge bg-success">{{ quote.discount_percent }}% member discount applied</span>
+              {% endif %}
+            {% endif %}
+          </dd>
+        </dl>
+
+        <div class="alert alert-warning small mb-3">
+          <strong>Cancellation policy:</strong> cancel more than 24 hours before your
+          start time for a full refund (or your included hours back). Within 24 hours
+          of the start time there is no refund.
+        </div>
+
+        <form method="post" action="{{ url_for('bookings.book') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="court_id" value="{{ court.id }}">
+          <input type="hidden" name="start" value="{{ start_utc.isoformat() }}">
+          <button type="submit" class="btn btn-ct-green w-100">
+            {% if quote.uses_included_hours %}Book with included hours{% else %}Continue to payment{% endif %}
+          </button>
+        </form>
+        <a href="{{ url_for('bookings.calendar') }}" class="btn btn-link w-100 mt-1">Back to calendar</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

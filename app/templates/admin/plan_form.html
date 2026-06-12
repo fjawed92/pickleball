@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_form_helpers.html" import render_field %}
+{% block title %}{{ 'Edit' if plan else 'Add' }} Plan{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h1 class="h3 mb-3">{{ 'Edit ' + plan.name if plan else 'Add a plan' }}</h1>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      {{ render_field(form.name) }}
+      {{ render_field(form.description) }}
+      {{ render_field(form.price_dollars) }}
+      <div class="row">
+        <div class="col-4">{{ render_field(form.included_hours_per_month) }}</div>
+        <div class="col-4">{{ render_field(form.booking_discount_percent) }}</div>
+        <div class="col-4">{{ render_field(form.advance_booking_days) }}</div>
+      </div>
+      {{ render_field(form.stripe_price_id) }}
+      <p class="text-muted small">Paste the price ID (starts with <code>price_</code>) from your
+        Stripe dashboard. Changing the price here does NOT change what Stripe charges —
+        create a new price in Stripe and paste its ID. See STRIPE_SETUP.md.</p>
+      {{ render_field(form.is_active) }}
+      {{ form.submit(class="btn btn-ct-green") }}
+      <a class="btn btn-link" href="{{ url_for('admin.plans') }}">Back</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
